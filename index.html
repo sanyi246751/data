@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>2026 暑假倒數完全紀錄</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+        
+        body {
+            font-family: 'ZCOOL KuaiLe', 'Microsoft JhengHei', sans-serif;
+            background: #fdfdfd;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border: 3px solid #000;
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 6px 6px 0px #eee;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .bubble {
+            background: #ffeb3b;
+            border: 2px solid #000;
+            padding: 12px;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            min-height: 40px;
+        }
+
+        table {
+            width: 100%;
+            max-width: 900px;
+            border-collapse: collapse;
+            background: white;
+            border: 3px solid #000;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 12px 2px;
+            text-align: center;
+            cursor: pointer;
+            width: 11%;
+        }
+
+        th { background: #f0f0f0; font-size: 0.9rem; }
+
+        /* 月份區隔與樣式 */
+        .month-divider td { border-top: 5px solid #000 !important; }
+        .month-col { font-weight: bold; width: 60px; border-right: 3px solid #000; background: #fafafa; font-size: 1.1rem; }
+        .week-col { color: #888; width: 40px; border-right: 2px solid #000; font-size: 0.8rem; }
+        
+        /* 狀態樣式 */
+        .holiday { color: #d32f2f; font-size: 0.75rem; display: block; font-weight: bold; }
+        .today { background: #b3e5fc !important; font-weight: bold; outline: 2px solid #0288d1; }
+        .summer-start { background: #ff5722 !important; color: white !important; font-weight: bold; font-size: 1.1rem; }
+        .july-section { background-color: #e0f7fa !important; }
+        .empty-cell { background: #f9f9f9; cursor: default; }
+
+        td:hover:not(.empty-cell) { background: #e3f2fd; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div id="msg" class="bubble">🖱️ 點擊日期：查看距離 7/1 暑假還有幾天</div>
+    <h2 style="margin:0;">2026 暑假倒數全曆 🐢🐳</h2>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>月</th><th>週</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th><th>備註</th>
+        </tr>
+    </thead>
+    <tbody id="calBody">
+        </tbody>
+</table>
+
+<script>
+    const target = new Date("2026-07-01");
+    const holidays = {
+        "2026-02-28": "和平紀念", "2026-04-04": "兒童節", "2026-04-05": "清明節",
+        "2026-05-01": "勞動節", "2026-05-10": "母親節", "2026-06-19": "端午節",
+        "2026-07-01": "暑假 START 🚩"
+    };
+
+    // 完整的數據結構：所有週次不遺漏
+    const schedule = [
+        { m: "2月", w: 8,  d: ["2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01"] },
+        { m: "3月", w: 9,  d: ["2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08"] },
+        { m: "",    w: 10, d: ["2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15"] },
+        { m: "",    w: 11, d: ["2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22"] },
+        { m: "",    w: 12, d: ["2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29"] },
+        { m: "4月", w: 13, d: ["2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05"] },
+        { m: "",    w: 14, d: ["2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12"] },
+        { m: "",    w: 15, d: ["2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19"] },
+        { m: "",    w: 16, d: ["2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26"] },
+        { m: "5月", w: 17, d: ["2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03"] },
+        { m: "",    w: 18, d: ["2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10"] },
+        { m: "",    w: 19, d: ["2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17"] },
+        { m: "",    w: 20, d: ["2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-23","2026-05-24"] },
+        { m: "",    w: 21, d: ["2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-05-30","2026-05-31"] },
+        { m: "6月", w: 22, d: ["2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-06","2026-06-07"] },
+        { m: "",    w: 23, d: ["2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-13","2026-06-14"] },
+        { m: "",    w: 24, d: ["2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-19","2026-06-20","2026-06-21"] },
+        { m: "",    w: 25, d: ["2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-27","2026-06-28"] },
+        { m: "",    w: 26, d: ["2026-06-29","2026-06-30","","","","",""] }, 
+        { m: "7月", w: 27, d: ["","","2026-07-01","2026-07-02","2026-07-03","2026-07-04","2026-07-05"] }
+    ];
+
+    const today = new Date().toISOString().split('T')[0];
+
+    function calc(dStr) {
+        if(!dStr) return;
+        const sel = new Date(dStr);
+        const diff = Math.ceil((target - sel) / (1000 * 60 * 60 * 24));
+        const box = document.getElementById("msg");
+        if (diff > 0) box.innerHTML = `📅 ${dStr}：還有 <b>${diff}</b> 天暑假！`;
+        else if (diff === 0) box.innerHTML = `🎉 2026/07/01 暑假開始了！`;
+        else box.innerHTML = `🏖️ 已經放假第 ${Math.abs(diff)+1} 天！`;
+    }
+
+    let html = "";
+    schedule.forEach(row => {
+        let divider = row.m !== "" ? "month-divider" : "";
+        let julyBg = row.m === "7月" || (row.w === 27) ? "july-section" : "";
+        
+        html += `<tr class="${divider} ${julyBg}">
+                    <td class="month-col">${row.m}</td>
+                    <td class="week-col">${row.w}</td>`;
+        
+        row.d.forEach(dateStr => {
+            if (dateStr === "") {
+                html += `<td class="empty-cell"></td>`;
+            } else {
+                let dNum = new Date(dateStr).getDate();
+                let holi = holidays[dateStr] ? `<span class="holiday">${holidays[dateStr]}</span>` : "";
+                let cls = dateStr === today ? "today" : (dateStr === "2026-07-01" ? "summer-start" : "");
+                html += `<td class="${cls}" onclick="calc('${dateStr}')">${dNum}${holi}</td>`;
+            }
+        });
+        html += `<td></td></tr>`;
+    });
+    document.getElementById("calBody").innerHTML = html;
+</script>
+
+</body>
+</html>
